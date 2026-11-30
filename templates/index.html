@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python Demo App</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 20%, #1e3a8a 0%, #0f172a 45%, #020617 100%);
+      color: #e2e8f0;
+    }
+    main {
+      width: min(100%, 34rem);
+      padding: 2rem;
+      border: 1px solid rgba(148, 163, 184, .25);
+      border-radius: 1rem;
+      background: rgba(15, 23, 42, .75);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
+      backdrop-filter: blur(8px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      padding: .9rem 1.25rem;
+      border-radius: .75rem;
+      background: #fff;
+    }
+    .brand img { display: block; width: min(200px, 70%); height: auto; }
+    h1 { margin: 0 0 .5rem; font-size: 1.75rem; letter-spacing: -.02em; }
+    p.sub { margin: 0 0 1.75rem; color: #94a3b8; }
+    form { display: flex; gap: .5rem; }
+    input {
+      flex: 1;
+      padding: .7rem .9rem;
+      border-radius: .55rem;
+      border: 1px solid #334155;
+      background: #0b1220;
+      color: inherit;
+      font-size: 1rem;
+    }
+    input:focus { outline: 2px solid #38bdf8; outline-offset: 2px; }
+    button {
+      padding: .7rem 1.1rem;
+      border: 0;
+      border-radius: .55rem;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #020617;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.1); }
+    .greeting {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      border-radius: .55rem;
+      border: 1px solid rgba(56, 189, 248, .4);
+      background: rgba(56, 189, 248, .12);
+      font-size: 1.15rem;
+    }
+    footer {
+      margin-top: 1.75rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      color: #64748b;
+      font-size: .8rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">
+      <img src="{{ url_for('static', filename='adesso-logo.png') }}" alt="adesso">
+    </div>
+    <h1>Python Demo App</h1>
+    <p class="sub">Flask + gunicorn, containerised and published to GHCR.</p>
+    <form method="get" action="/">
+      <input name="name" placeholder="Your name" value="{{ name }}" aria-label="Your name" autofocus>
+      <button type="submit">Say hello</button>
+    </form>
+    {% if greeting %}
+      <div class="greeting">{{ greeting }}</div>
+    {% endif %}
+    <footer>
+      <span>version: {{ version }}</span>
+      <span>host: {{ hostname }}</span>
+    </footer>
+  </main>
+</body>
+</html>
