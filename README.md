@@ -18,6 +18,7 @@ Open <http://localhost:8000>. The app exposes:
 
 - `/` – demo UI with a greeting form
 - `/healthz` – JSON health endpoint
+- `/metrics` – Prometheus metrics for scraping
 
 ## Run in a container
 
@@ -27,6 +28,29 @@ podman run --rm -p 8000:8000 python-demo-app
 ```
 
 The image runs gunicorn as the non-root `appuser` on port `8000`.
+
+## Metrics
+
+`/metrics` exposes the metrics in Prometheus text format. Example scrape
+configuration:
+
+```yaml
+scrape_configs:
+  - job_name: python-demo-app
+    static_configs:
+      - targets: ["localhost:8000"]
+```
+
+Exposed series include:
+
+- `http_requests_total{method,endpoint,status}` – request counter
+- `http_request_duration_seconds{method,endpoint}` – request latency histogram
+- `python_demo_app_info{version,hostname}` – build information
+
+The image enables Prometheus multiprocess mode via
+`PROMETHEUS_MULTIPROC_DIR`, so metrics from all gunicorn workers are
+aggregated. `gunicorn.conf.py` clears stale files on startup and marks
+exited workers as dead. Requests to `/metrics` itself are not counted.
 
 ## CI / image publishing
 
