@@ -18,7 +18,7 @@
       color: #e2e8f0;
     }
     main {
-      width: min(100%, 34rem);
+      width: min(100%, 42rem);
       padding: 2rem;
       border: 1px solid rgba(148, 163, 184, .25);
       border-radius: 1rem;
@@ -37,9 +37,10 @@
     }
     .brand img { display: block; width: min(200px, 70%); height: auto; }
     h1 { margin: 0 0 .5rem; font-size: 1.75rem; letter-spacing: -.02em; }
+    h2 { margin: 2rem 0 .75rem; font-size: 1.2rem; letter-spacing: -.01em; }
     p.sub { margin: 0 0 1.75rem; color: #94a3b8; }
-    form { display: flex; gap: .5rem; }
-    input {
+    form.row { display: flex; gap: .5rem; }
+    input[type="text"] {
       flex: 1;
       padding: .7rem .9rem;
       border-radius: .55rem;
@@ -48,8 +49,8 @@
       color: inherit;
       font-size: 1rem;
     }
-    input:focus { outline: 2px solid #38bdf8; outline-offset: 2px; }
-    button {
+    input[type="text"]:focus { outline: 2px solid #38bdf8; outline-offset: 2px; }
+    button, .btn {
       padding: .7rem 1.1rem;
       border: 0;
       border-radius: .55rem;
@@ -59,7 +60,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-    button:hover { filter: brightness(1.1); }
+    button:hover, .btn:hover { filter: brightness(1.1); }
     .greeting {
       margin-top: 1.5rem;
       padding: 1rem;
@@ -68,6 +69,38 @@
       background: rgba(56, 189, 248, .12);
       font-size: 1.15rem;
     }
+    .error {
+      margin-top: 1rem;
+      padding: .9rem 1rem;
+      border-radius: .55rem;
+      border: 1px solid rgba(248, 113, 113, .45);
+      background: rgba(248, 113, 113, .12);
+      color: #fecaca;
+      font-size: .95rem;
+      word-break: break-word;
+    }
+    .tasks { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .6rem; }
+    .task {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .75rem .9rem;
+      border-radius: .55rem;
+      border: 1px solid rgba(148, 163, 184, .2);
+      background: rgba(2, 6, 23, .35);
+    }
+    .task.done .title { color: #94a3b8; text-decoration: line-through; }
+    .title { flex: 1; word-break: break-word; }
+    .task form { margin: 0; }
+    .task button {
+      padding: .45rem .7rem;
+      font-size: .85rem;
+      font-weight: 600;
+      border-radius: .45rem;
+    }
+    .btn-toggle { background: rgba(56, 189, 248, .18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, .35); }
+    .btn-delete { background: rgba(248, 113, 113, .14); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .35); }
+    .empty { margin-top: 1rem; color: #64748b; font-size: .95rem; }
     footer {
       margin-top: 1.75rem;
       display: flex;
@@ -86,13 +119,41 @@
     </div>
     <h1>Python Demo App</h1>
     <p class="sub">Flask + gunicorn, containerised and published to GHCR.</p>
-    <form method="get" action="/">
-      <input name="name" placeholder="Your name" value="{{ name }}" aria-label="Your name" autofocus>
+
+    <form class="row" method="get" action="/">
+      <input type="text" name="name" placeholder="Your name" value="{{ name }}" aria-label="Your name">
       <button type="submit">Say hello</button>
     </form>
     {% if greeting %}
       <div class="greeting">{{ greeting }}</div>
     {% endif %}
+
+    <h2>Tasks</h2>
+    <form class="row" method="post" action="{{ url_for('add_task') }}">
+      <input type="text" name="title" placeholder="Add a task" aria-label="Task title" required>
+      <button type="submit">Add</button>
+    </form>
+
+    {% if db_error %}
+      <div class="error">Database unavailable: {{ db_error }}</div>
+    {% elif tasks %}
+      <ul class="tasks">
+        {% for task in tasks %}
+          <li class="task {{ 'done' if task.done else '' }}">
+            <span class="title">{{ task.title }}</span>
+            <form method="post" action="{{ url_for('toggle_task', task_id=task.id) }}">
+              <button class="btn-toggle" type="submit">{{ 'Undo' if task.done else 'Done' }}</button>
+            </form>
+            <form method="post" action="{{ url_for('delete_task', task_id=task.id) }}">
+              <button class="btn-delete" type="submit">Delete</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">No tasks yet.</p>
+    {% endif %}
+
     <footer>
       <span>version: {{ version }}</span>
       <span>host: {{ hostname }}</span>

@@ -4,29 +4,36 @@
 
 A small Python demo app: a [Flask](https://flask.palletsprojects.com/) web UI
 served by gunicorn, packaged as a container image and published to the GitHub
-Container Registry (GHCR).
+Container Registry (GHCR). It includes a simple task list stored in an external
+PostgreSQL database.
 
 ## Run locally
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
+podman run --rm -d --name python-demo-db -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:16
+export DATABASE_URL="postgresql://postgres:postgres@localhost:5432/postgres"
 .venv/bin/python app.py
 ```
 
 Open <http://localhost:8000>. The app exposes:
 
-- `/` – demo UI with a greeting form
+- `/` – demo UI with a greeting form and task list
 - `/healthz` – JSON health endpoint
 
 ## Run in a container
 
 ```bash
 podman build -t python-demo-app .   # or: docker build -t python-demo-app .
-podman run --rm -p 8000:8000 python-demo-app
+podman run --rm -p 8000:8000 \
+  -e DATABASE_URL="postgresql://postgres:postgres@host.containers.internal:5432/postgres" \
+  python-demo-app
 ```
 
-The image runs gunicorn as the non-root `appuser` on port `8000`.
+The image runs gunicorn as the non-root `appuser` on port `8000`. Task data is
+stored in the PostgreSQL database configured by `DATABASE_URL`; the `tasks`
+table is created automatically on startup if it does not exist.
 
 ## CI / image publishing
 
