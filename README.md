@@ -40,3 +40,5 @@ ghcr.io/adessose/python-demo-app:<branch-name>
 The tag is always the branch name; slashes become dashes (for example
 `feature/login` → `feature-login`). The branch name is also passed as the
 `APP_VERSION` build arg and shown in the UI footer.
+
+
